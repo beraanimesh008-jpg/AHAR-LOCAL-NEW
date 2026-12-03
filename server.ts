@@ -26,6 +26,14 @@ process.on('unhandledRejection', (reason) => {
 });
 
 async function startServer() {
+  if (
+    process.env.GOOGLE_MAPS_API_KEY &&
+    process.env.GOOGLE_MAPS_API_KEY.startsWith('AIza') &&
+    process.env.GOOGLE_MAPS_API_KEY !== 'AIzaSyDtq7elVFXAACgClcIB2rR7OAnz4waWNeA'
+  ) {
+    process.env.VITE_GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
+  }
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

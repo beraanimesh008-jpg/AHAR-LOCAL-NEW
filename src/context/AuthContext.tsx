@@ -89,51 +89,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshUser = async () => {
     try {
       if (!localStorage.getItem('aharlocal_token')) {
-        if (import.meta.env.PROD) {
-          setUser(null);
-          setRole('customer');
-          setRoleDetails(null);
-          return;
-        }
-        await switchPersona('customer');
-        return;
-      }
-      const data = await apiRequest('/api/auth/me');
-      setUser(data.user);
-      setRole(data.user.role);
-      setRoleDetails(data.roleDetails);
-    } catch {
-      localStorage.removeItem('aharlocal_token');
-      setToken(null);
-      if (import.meta.env.PROD) {
+        setToken(null);
         setUser(null);
         setRole('customer');
         setRoleDetails(null);
         return;
       }
-      await switchPersona('customer');
+      const data = await apiRequest('/api/auth/me');
+      setUser(data.user);
+      setRole(data.user.role);
+      setRoleDetails(data.roleDetails ?? null);
+    } catch {
+      localStorage.removeItem('aharlocal_token');
+      setToken(null);
+      setUser(null);
+      setRole('customer');
+      setRoleDetails(null);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const switchPersona = async (targetRole: UserRole, email?: string) => {
-    setIsLoading(true);
-    try {
-      const data = await apiRequest('/api/auth/demo-switch', {
-        method: 'POST',
-        body: JSON.stringify({ role: targetRole, email }),
-      });
-      localStorage.setItem('aharlocal_token', data.token);
-      setToken(data.token);
-      setUser(data.user);
-      setRole(data.user.role);
-      setRoleDetails(data.roleDetails);
-    } catch (err) {
-      console.error('Switch persona error:', err);
-    } finally {
-      setIsLoading(false);
+  const switchPersona = async (targetRole: UserRole) => {
+    if (user && user.role === targetRole) {
+      setRole(user.role);
+      return;
     }
+    openAuthModal(targetRole);
   };
 
   const login = async (emailOrPhone: string, pass: string) => {
@@ -262,7 +244,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem('aharlocal_token', res.token);
         setToken(res.token);
         setUser(res.user);
-        setRole('admin');
+        setRole(res.user?.role || 'admin');
+
+        try {
+          const meData = await apiRequest('/api/auth/me');
+          if (meData?.user) {
+            setUser(meData.user);
+            setRole(meData.user.role);
+            setRoleDetails(meData.roleDetails ?? null);
+          }
+        } catch (meErr) {
+          localStorage.removeItem('aharlocal_token');
+          setToken(null);
+          setUser(null);
+          setRole('customer');
+          setRoleDetails(null);
+          throw meErr;
+        }
+
         closeAuthModal();
       }
     } finally {

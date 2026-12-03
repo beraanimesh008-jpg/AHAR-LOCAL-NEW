@@ -123,8 +123,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <button
                       key={p.role}
                       onClick={() => {
-                        switchPersona(p.role);
                         setRoleMenuOpen(false);
+                        if (!user || user.role !== p.role) {
+                          openAuthModal(p.role);
+                        }
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all text-left ${
                         role === p.role ? 'bg-orange-50 text-orange-800 font-extrabold' : 'hover:bg-stone-50 text-stone-700'

@@ -486,10 +486,11 @@ export const AdminDashboard: React.FC = () => {
           icon: catIcon,
           image_url: catImageUrl,
           description: catDesc,
+          sort_order: Number(editingCategory.sort_order) || 0,
           is_active: catIsActive ? 1 : 0
         })
       });
-      setCategoryMsg({ type: 'success', text: res.message || 'Category updated successfully!' });
+      setCategoryMsg({ type: 'success', text: res?.message || 'Category updated successfully!' });
       setEditingCategory(null);
       resetCategoryForm();
       fetchAdminData();
@@ -508,7 +509,7 @@ export const AdminDashboard: React.FC = () => {
       const res = await apiRequest(`/api/admin/categories/${deletingCategory.id}`, {
         method: 'DELETE'
       });
-      setCategoryMsg({ type: 'success', text: res.message || 'Category deleted successfully!' });
+      setCategoryMsg({ type: 'success', text: res?.message || 'Category deleted successfully!' });
       setDeletingCategory(null);
       fetchAdminData();
       setTimeout(() => setCategoryMsg(null), 5000);
@@ -524,7 +525,13 @@ export const AdminDashboard: React.FC = () => {
       const nextActive = cat.is_active === 1 || cat.is_active === undefined ? 0 : 1;
       await apiRequest(`/api/admin/categories/${cat.id}`, {
         method: 'PUT',
-        body: JSON.stringify({ is_active: nextActive })
+        body: JSON.stringify({
+          name: cat.name,
+          name_bn: cat.name_bn || cat.name,
+          image_url: cat.image_url,
+          sort_order: Number(cat.sort_order) || 0,
+          is_active: nextActive
+        })
       });
       setCategories((prev) =>
         prev.map((c) => (c.id === cat.id ? { ...c, is_active: nextActive } : c))
@@ -1082,8 +1089,9 @@ export const AdminDashboard: React.FC = () => {
       // Fetch platform customer coupons
       try {
         const cRes = await apiRequest('/api/coupons');
-        if (cRes?.data?.platformCoupons) {
-          setAdminCoupons(cRes.data.platformCoupons);
+        const couponsObj = cRes?.platformCoupons ? cRes : (cRes?.data || cRes);
+        if (couponsObj?.platformCoupons && Array.isArray(couponsObj.platformCoupons)) {
+          setAdminCoupons(couponsObj.platformCoupons);
         }
       } catch (err) {
         console.error('Fetch coupons error:', err);
@@ -1155,13 +1163,11 @@ export const AdminDashboard: React.FC = () => {
           description_bn: newPromoDescBn || `${newPromoCode.toUpperCase()} - ${newPromoValue}% বিশেষ ছাড়`
         })
       });
-      if (res.success) {
-        setNewPromoCode('');
-        setNewPromoDesc('');
-        setNewPromoDescBn('');
-        fetchAdminData();
-        alert(res.message || 'Customer Promocode created!');
-      }
+      setNewPromoCode('');
+      setNewPromoDesc('');
+      setNewPromoDescBn('');
+      fetchAdminData();
+      alert(res?.message || 'Customer Promocode created successfully!');
     } catch (err: any) {
       alert(err.message || 'Failed to create customer promocode');
     } finally {
@@ -1171,12 +1177,10 @@ export const AdminDashboard: React.FC = () => {
 
   const handleToggleCustomerPromo = async (id: number) => {
     try {
-      const res = await apiRequest(`/api/coupons/admin/${id}/toggle`, {
+      await apiRequest(`/api/coupons/admin/${id}/toggle`, {
         method: 'PUT'
       });
-      if (res.success) {
-        fetchAdminData();
-      }
+      fetchAdminData();
     } catch (err: any) {
       alert(err.message || 'Failed to toggle status');
     }
@@ -1185,12 +1189,10 @@ export const AdminDashboard: React.FC = () => {
   const handleDeleteCustomerPromo = async (id: number) => {
     if (!confirm('Are you sure you want to delete this customer promocode?')) return;
     try {
-      const res = await apiRequest(`/api/coupons/admin/${id}`, {
+      await apiRequest(`/api/coupons/admin/${id}`, {
         method: 'DELETE'
       });
-      if (res.success) {
-        fetchAdminData();
-      }
+      fetchAdminData();
     } catch (err: any) {
       alert(err.message || 'Failed to delete customer promocode');
     }
@@ -1425,7 +1427,7 @@ export const AdminDashboard: React.FC = () => {
       const res = await apiRequest(`/api/admin/restaurants/${restId}/block`, {
         method: 'PUT'
       });
-      alert(res.message);
+      alert(res?.message || 'Restaurant block status updated successfully!');
       fetchAdminData();
     } catch (e: any) {
       alert(e.message);
@@ -1437,7 +1439,7 @@ export const AdminDashboard: React.FC = () => {
       const res = await apiRequest(`/api/admin/delivery-partners/${dpId}/block`, {
         method: 'PUT'
       });
-      alert(res.message);
+      alert(res?.message || 'Delivery partner block status updated successfully!');
       fetchAdminData();
     } catch (e: any) {
       alert(e.message);
@@ -1449,7 +1451,7 @@ export const AdminDashboard: React.FC = () => {
       const res = await apiRequest(`/api/admin/customers/${customerId}/block`, {
         method: 'PUT'
       });
-      alert(res.message);
+      alert(res?.message || 'Customer block status updated successfully!');
       fetchAdminData();
     } catch (e: any) {
       alert(e.message);

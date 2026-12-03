@@ -227,9 +227,9 @@ export const RestaurantPanel: React.FC = () => {
           restData = myRes.data || myRes;
         }
       } catch {
-        // Fallback to roleDetails or ID 1
-        const restId = roleDetails?.id || 1;
-        restData = await apiRequest(`/api/restaurants/${restId}`);
+        if (roleDetails?.id) {
+          restData = await apiRequest(`/api/restaurants/${roleDetails.id}`);
+        }
       }
 
       if (restData) {
@@ -321,11 +321,9 @@ export const RestaurantPanel: React.FC = () => {
           is_active: 1
         })
       });
-      if (res.success) {
-        setRestPromoCode('');
-        fetchRestaurantData();
-        alert(res.message || 'Restaurant Promocode saved!');
-      }
+      setRestPromoCode('');
+      fetchRestaurantData();
+      alert(res?.message || 'Restaurant Promocode saved!');
     } catch (err: any) {
       alert(err.message || 'Failed to save promocode');
     } finally {
@@ -336,12 +334,10 @@ export const RestaurantPanel: React.FC = () => {
   const handleDeleteRestPromo = async (code: string) => {
     if (!restaurant || !confirm(`Delete promocode ${code}?`)) return;
     try {
-      const res = await apiRequest(`/api/coupons/restaurant/${restaurant.id}/${code}`, {
+      await apiRequest(`/api/coupons/restaurant/${restaurant.id}/${code}`, {
         method: 'DELETE'
       });
-      if (res.success) {
-        fetchRestaurantData();
-      }
+      fetchRestaurantData();
     } catch (err: any) {
       alert(err.message || 'Failed to delete promocode');
     }
@@ -370,8 +366,9 @@ export const RestaurantPanel: React.FC = () => {
         method: 'PUT',
         body: JSON.stringify({ is_open: nextOpen })
       });
-      if (res && res.data) {
-        setRestaurant(res.data);
+      const updatedRest = res?.data || res;
+      if (updatedRest) {
+        setRestaurant(updatedRest);
       }
       setDeliverySuccessMsg(
         nextOpen === 1
@@ -379,6 +376,7 @@ export const RestaurantPanel: React.FC = () => {
           : '⚪ STORE CLOSED: আপনার রেস্তোরাঁ এখন বন্ধ (অফলাইন) করা হয়েছে।'
       );
       setTimeout(() => setDeliverySuccessMsg(null), 4000);
+      fetchRestaurantData();
     } catch (e: any) {
       // Revert optimistic update on error
       setRestaurant((prev) => (prev ? { ...prev, is_open: currentOpen ? 1 : 0 } : null));
@@ -470,8 +468,8 @@ export const RestaurantPanel: React.FC = () => {
         method: 'PUT',
         body: JSON.stringify(payload)
       });
-      if (res && res.data) {
-        const saved = res.data;
+      const saved = res?.data || res;
+      if (saved) {
         setRestaurant(saved);
         setProfileName(saved.name || '');
         setProfileNameBn(saved.name_bn || saved.name || '');

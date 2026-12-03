@@ -91,9 +91,9 @@ const MainAppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-stone-50 selection:bg-orange-500 selection:text-white">
-      {/* Tier 2 In-App Quota Banner (Mandated by Google Maps Platform Skill) */}
+      {/* Tier 2 In-App Quota / API Key Error Banner */}
       {quotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm flex items-center justify-center gap-2 flex-wrap">
           <span>
             Google Maps Platform quota reached. If you are the app owner, visit{' '}
             <a
@@ -106,6 +106,12 @@ const MainAppContent: React.FC = () => {
             </a>{' '}
             for instructions to update your account.
           </span>
+          <button
+            onClick={() => setQuotaExceeded(false)}
+            className="text-[11px] font-bold bg-amber-200 hover:bg-amber-300 px-2 py-0.5 rounded-md text-amber-900 transition-colors ml-2"
+          >
+            Dismiss (বন্ধ করুন)
+          </button>
         </div>
       )}
 

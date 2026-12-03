@@ -4,17 +4,22 @@
 
 const getAuthToken = () => localStorage.getItem('aharlocal_token');
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'https://aharlocal.in/api').replace(/\/$/, '');
 
-function buildUrl(endpoint: string): string {
+export function buildUrl(endpoint: string): string {
   if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
     return endpoint;
   }
   if (!API_BASE_URL) {
     return endpoint;
   }
-  if (API_BASE_URL.endsWith('/api') && endpoint.startsWith('/api/')) {
-    return `${API_BASE_URL}${endpoint.substring(4)}`;
+  if (API_BASE_URL.endsWith('/api')) {
+    if (endpoint === '/api') {
+      return API_BASE_URL;
+    }
+    if (endpoint.startsWith('/api/')) {
+      return `${API_BASE_URL}${endpoint.substring(4)}`;
+    }
   }
   return `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
 }
